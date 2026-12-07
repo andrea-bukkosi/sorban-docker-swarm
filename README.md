@@ -52,13 +52,13 @@ Helyi alkalmazás: **http://localhost:8080** a Docker-hoston, vagy a megfelelő 
 ## Nyilvános URL
 
 - **Bemutatóalkalmazás:** [Sorban](https://mix-lens-calculated-dubai.trycloudflare.com)
-- **Forráskód:** [ideiglenes, csak olvasható Git-tükör](https://arctic-hamilton-skills-traffic.trycloudflare.com/sorban.git/)
+- **Forráskód:** [GitHub-repository](https://github.com/andrea-bukkosi/sorban-docker-swarm)
 
 ```bash
-git clone https://arctic-hamilton-skills-traffic.trycloudflare.com/sorban.git
+git clone https://github.com/andrea-bukkosi/sorban-docker-swarm.git
 ```
 
-Mindkét cím a bemutatógép futásától függ. A Git-tükör HTTPS-en klónozható, de nem fogad push műveletet, és nem állandó GitHub-tárhely.
+A forráskód a bemutatógéptől függetlenül elérhető. A bemutatóalkalmazás címe viszont csak addig működik, amíg a bemutatógép és a tunnel fut.
 
 Az aktuális bemutatólinket a tunnel indításakor írja ki a Cloudflare. A tunnel nem futtatja a konténereket: a futó Swarm webszolgáltatásához továbbít.
 
