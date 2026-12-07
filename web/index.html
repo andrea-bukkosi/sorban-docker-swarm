@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorban – Feladatkezelő</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell brand"><span class="emblem" aria-hidden="true">✓</span> Sorban</div>
+  </header>
+  <main class="shell">
+    <h1>Feladataim</h1>
+    <dl class="stats">
+      <div><dt>Összes feladat</dt><dd id="total">–</dd></div>
+      <div><dt>Teendő</dt><dd id="open">–</dd></div>
+      <div><dt>Elkészült</dt><dd id="done">–</dd></div>
+    </dl>
+    <section class="board" aria-labelledby="board-title">
+      <h2 id="board-title">Feladatlista</h2>
+      <form id="create">
+        <label class="sr-only" for="title">Új feladat neve</label>
+        <input id="title" name="title" maxlength="120" placeholder="Mit kell elintézni?" required>
+        <button class="primary" type="submit"><span aria-hidden="true">+</span> Hozzáadás</button>
+      </form>
+      <div class="filters" role="group" aria-label="Feladatok szűrése">
+        <button type="button" data-filter="all" aria-pressed="true">Mind</button>
+        <button type="button" data-filter="open" aria-pressed="false">Teendők</button>
+        <button type="button" data-filter="done" aria-pressed="false">Elkészültek</button>
+      </div>
+      <p id="status" role="status">Betöltés…</p>
+      <button id="retry" type="button" hidden>Újrapróbálás</button>
+      <p id="error" role="alert" hidden></p>
+      <ul id="tasks"></ul>
+    </section>
+  </main>
+</body>
+</html>

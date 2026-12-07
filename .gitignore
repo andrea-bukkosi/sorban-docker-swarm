@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.secrets/
+*.log
+.deploy/
+/Docker_Swarm_projektfeladat (2).pdf
