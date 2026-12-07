@@ -11,7 +11,7 @@ flowchart LR
         W["web: Nginx<br/>1 replika · ingress 8080"]
         A["api: Flask + Gunicorn<br/>2 állapotmentes replika"]
         D["db: PostgreSQL<br/>1 replika"]
-        V[(sorban_pgdata)]
+        V[(sorban_postgres_data)]
         S[Docker secret]
         W -->|web_api overlay · api:8000| A
         A -->|belső api_db overlay · db:5432| D
@@ -51,6 +51,15 @@ Helyi alkalmazás: **http://localhost:8080** a Docker-hoston, vagy a megfelelő 
 
 ## Nyilvános URL
 
+- **Bemutatóalkalmazás:** [Sorban](https://mix-lens-calculated-dubai.trycloudflare.com)
+- **Forráskód:** [ideiglenes, csak olvasható Git-tükör](https://arctic-hamilton-skills-traffic.trycloudflare.com/sorban.git/)
+
+```bash
+git clone https://arctic-hamilton-skills-traffic.trycloudflare.com/sorban.git
+```
+
+Mindkét cím a bemutatógép futásától függ. A Git-tükör HTTPS-en klónozható, de nem fogad push műveletet, és nem állandó GitHub-tárhely.
+
 Az aktuális bemutatólinket a tunnel indításakor írja ki a Cloudflare. A tunnel nem futtatja a konténereket: a futó Swarm webszolgáltatásához továbbít.
 
 ```text
@@ -74,8 +83,17 @@ A parancsot azon a gépen futtasd, amelyik eléri a fenti helyi címet. A kiírt
 
 A szkript 3 API-replikát hagy futni; ismétlés előtt állítsd vissza: `docker service scale sorban_api=2`. A stack leállítása: `docker stack rm sorban`. Ez **nem** törli a DB volume-ját. Ne töröld a DB-secretet vagy a volume-ot, ha újratelepítéskor a meglévő adatokat használod.
 
+Az első bemutatótelepítés a Windows gépen futó Debian–QEMU virtuális gépen készült. Ezen a gépen a futó VM managerét a helyi SSH-porttovábbításon éred el (más gépen a saját Docker-kontextusodat használd):
+
+```powershell
+$env:DOCKER_HOST = 'tcp://127.0.0.1:23750'
+docker node ls
+docker stack services sorban
+docker stack ps sorban
+```
+
 ## Korlátozások
 
 - Egynode-os bemutató: konténerhiba után van automatikus pótlás, de node-kiesés ellen nincs magas rendelkezésre állás. A PostgreSQL volume lokális, ezért a perzisztenciateszt ugyanazon a node-on érvényes; ez nem biztonsági mentés.
 - A nyilvános tábla közös, nincs felhasználói fiók; csak tesztadatot használj. Legfeljebb 200 feladat rögzíthető. A fejlesztői registry a Docker-host loopback interfészére van kötve; csak a webportot tegyük elérhetővé.
-- A PDF-jelentés a forrás mellett található. A Git-tárhely linkjét és az éppen működő tunnel URL-jét a beadásban külön is meg kell adni. Privát repóhoz az oktatónak hozzáférést kell biztosítani.
+- A [PDF-jelentés](./Sorban-projektjelentes.pdf) tartalmazza a teszteredményeket. A Git-tárhely linkjét és az éppen működő tunnel URL-jét a beadásban külön is meg kell adni. Privát repóhoz az oktatónak hozzáférést kell biztosítani.

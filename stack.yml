@@ -21,9 +21,10 @@ services:
       - web_api
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
-      interval: 10s
-      timeout: 3s
+      interval: 15s
+      timeout: 15s
       retries: 3
+      start_period: 30s
     deploy:
       restart_policy:
         condition: any
@@ -42,11 +43,19 @@ services:
       - web_api
       - api_db
     healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=2).close()"]
-      interval: 10s
-      timeout: 3s
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8000;
+          printf 'GET /api/health HTTP/1.0\r\n\r\n' >&3;
+          read -r status <&3;
+          [[ "$$status" == HTTP/*' 200 '* ]]
+      interval: 20s
+      timeout: 30s
       retries: 3
-      start_period: 15s
+      start_period: 120s
     deploy:
       replicas: 2
       restart_policy:
@@ -65,15 +74,20 @@ services:
       - source: db_init
         target: /docker-entrypoint-initdb.d/10-tasks.sql
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - api_db
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U taskboard -d tasks"]
-      interval: 10s
-      timeout: 3s
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$(tr -d '\r\n' </run/secrets/taskboard_db_password)"
+          psql -w -h 127.0.0.1 -U taskboard -d tasks -tAc 'SELECT 1 FROM tasks LIMIT 0'
+      interval: 20s
+      timeout: 30s
       retries: 3
-      start_period: 20s
+      start_period: 240s
+    stop_grace_period: 30s
     deploy:
       placement:
         constraints:
@@ -90,7 +104,7 @@ networks:
     internal: true
 
 volumes:
-  pgdata:
+  postgres_data:
 
 secrets:
   taskboard_db_password:
